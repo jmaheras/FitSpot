@@ -61,9 +61,8 @@ fun FitSpotNavHost(
                         selected = currentRoute == Screen.Home.route,
                         onClick = {
                             navController.navigate(Screen.Home.route) {
-                                popUpTo(Screen.Home.route) { saveState = true }
+                                popUpTo(Screen.Home.route) { inclusive = false }
                                 launchSingleTop = true
-                                restoreState = true
                             }
                         },
                         label = { Text("Home") },
@@ -73,9 +72,8 @@ fun FitSpotNavHost(
                         selected = currentRoute == Screen.Wardrobe.route,
                         onClick = {
                             navController.navigate(Screen.Wardrobe.route) {
-                                popUpTo(Screen.Home.route) { saveState = true }
+                                popUpTo(Screen.Home.route) { inclusive = false }
                                 launchSingleTop = true
-                                restoreState = true
                             }
                         },
                         label = { Text("Wardrobe") },
@@ -85,9 +83,8 @@ fun FitSpotNavHost(
                         selected = currentRoute == Screen.Scan.route,
                         onClick = {
                             navController.navigate(Screen.Scan.route) {
-                                popUpTo(Screen.Home.route) { saveState = true }
+                                popUpTo(Screen.Home.route) { inclusive = false }
                                 launchSingleTop = true
-                                restoreState = true
                             }
                         },
                         label = { Text("Scan") },
@@ -98,9 +95,8 @@ fun FitSpotNavHost(
                         onClick = {
                             // Strip arguments so the bottom nav just goes to the blank map
                             navController.navigate("map?itemTitle=") {
-                                popUpTo(Screen.Home.route) { saveState = true }
+                                popUpTo(Screen.Home.route) { inclusive = false }
                                 launchSingleTop = true
-                                restoreState = true
                             }
                         },
                         label = { Text("Map") },
@@ -110,9 +106,8 @@ fun FitSpotNavHost(
                         selected = currentRoute == Screen.Profile.route,
                         onClick = {
                             navController.navigate(Screen.Profile.route) {
-                                popUpTo(Screen.Home.route) { saveState = true }
+                                popUpTo(Screen.Home.route) { inclusive = false }
                                 launchSingleTop = true
-                                restoreState = true
                             }
                         },
                         label = { Text("Profile") },
