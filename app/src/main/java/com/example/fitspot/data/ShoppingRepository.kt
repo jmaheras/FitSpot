@@ -33,7 +33,28 @@ class ShoppingRepository {
 
             if (response.isSuccessful && responseBody != null) {
                 val jsonObject = JSONObject(responseBody)
-                val shoppingResults = jsonObject.optJSONArray("shopping_results") ?: return@withContext emptyList()
+                val shoppingResults = jsonObject.optJSONArray("shopping_results")
+                
+                if (shoppingResults == null) {
+                    val inlineProducts = jsonObject.optJSONArray("inline_products") ?: return@withContext emptyList()
+                    val products = mutableListOf<ShoppingProduct>()
+                    val maxItems = minOf(10, inlineProducts.length())
+                    for (i in 0 until maxItems) {
+                        val item = inlineProducts.getJSONObject(i)
+                        products.add(
+                            ShoppingProduct(
+                                id = UUID.randomUUID().toString(),
+                                title = item.optString("title", "Unknown Title"),
+                                retailer = item.optString("source", "Unknown Retailer"),
+                                price = item.optString("price", "Price N/A"),
+                                imageUrl = item.optString("thumbnail", ""),
+                                productUrl = item.optString("link", "")
+                            )
+                        )
+                    }
+                    cache[normalizedLabel] = products
+                    return@withContext products
+                }
                 
                 val products = mutableListOf<ShoppingProduct>()
                 val maxItems = minOf(10, shoppingResults.length()) // Limit to top 10

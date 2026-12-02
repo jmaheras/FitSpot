@@ -96,7 +96,8 @@ fun FitSpotNavHost(
                     NavigationBarItem(
                         selected = currentRoute.startsWith("map"),
                         onClick = {
-                            navController.navigate("map") {
+                            // Strip arguments so the bottom nav just goes to the blank map
+                            navController.navigate("map?itemTitle=") {
                                 popUpTo(Screen.Home.route) { saveState = true }
                                 launchSingleTop = true
                                 restoreState = true
