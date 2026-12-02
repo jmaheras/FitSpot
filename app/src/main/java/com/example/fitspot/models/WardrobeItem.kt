@@ -8,5 +8,6 @@ data class WardrobeItem(
     val category: String = "",
     val retailer: String = "",
     val price: String = "",
-    val imageUrl: String = ""
+    val imageUrl: String = "",
+    val userId: String = ""
 )
