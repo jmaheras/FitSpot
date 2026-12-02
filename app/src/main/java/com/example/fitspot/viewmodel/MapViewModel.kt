@@ -22,6 +22,22 @@ class MapViewModel(
     private val _uiState = MutableStateFlow(MapUiState(stores = storeRepository.getNearbyStores()))
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
 
+    fun searchForItem(title: String?) {
+        val allStores = storeRepository.getNearbyStores()
+        val updatedStores = if (title.isNullOrBlank()) {
+            allStores
+        } else {
+            // For demo purposes, we update the mock stores to show they have the requested item
+            allStores.map { store ->
+                store.copy(
+                    inStockStatus = "In Stock (Available Now)",
+                    itemTitle = title
+                )
+            }
+        }
+        _uiState.update { it.copy(stores = updatedStores) }
+    }
+
     fun setLocationPermissionGranted(granted: Boolean) {
         _uiState.update { it.copy(locationPermissionGranted = granted) }
     }

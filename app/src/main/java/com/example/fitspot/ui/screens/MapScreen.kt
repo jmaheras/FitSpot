@@ -21,10 +21,15 @@ import com.google.maps.android.compose.*
 
 @Composable
 fun MapScreen(
+    itemTitle: String? = null,
     viewModel: MapViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
+
+    LaunchedEffect(itemTitle) {
+        viewModel.searchForItem(itemTitle)
+    }
 
     // Location Permission Launcher
     val locationPermissionLauncher = rememberLauncherForActivityResult(

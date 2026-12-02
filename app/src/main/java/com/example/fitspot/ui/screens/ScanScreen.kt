@@ -189,7 +189,16 @@ fun ScanScreen(
                     FilterChip(
                         selected = uiState.selectedTag == item.label,
                         onClick = { scanViewModel.onTagSelected(item.label) },
-                        label = { Text("${item.label} (${(item.confidence * 100).toInt()}%)") }
+                        label = { 
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(item.label)
+                                Text(
+                                    text = "${item.category.uppercase()} • ${(item.confidence * 100).toInt()}% match",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                            }
+                        }
                     )
                 }
             }

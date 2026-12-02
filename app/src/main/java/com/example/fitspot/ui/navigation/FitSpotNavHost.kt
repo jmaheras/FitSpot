@@ -17,6 +17,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import androidx.navigation.NavType
 import com.example.fitspot.ui.screens.CropScreen
 import com.example.fitspot.ui.screens.HomeScreen
 import com.example.fitspot.ui.screens.LoginScreen
@@ -92,9 +94,9 @@ fun FitSpotNavHost(
                         icon = { Text("📷") }
                     )
                     NavigationBarItem(
-                        selected = currentRoute == Screen.Map.route,
+                        selected = currentRoute.startsWith("map"),
                         onClick = {
-                            navController.navigate(Screen.Map.route) {
+                            navController.navigate("map") {
                                 popUpTo(Screen.Home.route) { saveState = true }
                                 launchSingleTop = true
                                 restoreState = true
@@ -126,19 +128,31 @@ fun FitSpotNavHost(
                     composable(Screen.Home.route) {
                         HomeScreen(
                             viewModel = wardrobeViewModel,
-                            onNavigateToScan = { navController.navigate(Screen.Scan.route) }
+                            onNavigateToScan = { navController.navigate(Screen.Scan.route) },
+                            onFindStores = { item -> navController.navigate(Screen.Map.createRoute(item.title)) }
                         )
                     }
                     composable(Screen.Wardrobe.route) {
-                        WardrobeScreen(viewModel = wardrobeViewModel)
+                        WardrobeScreen(
+                            viewModel = wardrobeViewModel,
+                            onFindStores = { item -> navController.navigate(Screen.Map.createRoute(item.title)) }
+                        )
                     }
                     composable(Screen.Scan.route) {
                         ScanScreen(
                             wardrobeViewModel = wardrobeViewModel
                         )
                     }
-                    composable(Screen.Map.route) {
-                        MapScreen()
+                    composable(
+                        route = Screen.Map.route,
+                        arguments = listOf(navArgument("itemTitle") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        })
+                    ) { backStackEntry ->
+                        val itemTitle = backStackEntry.arguments?.getString("itemTitle")
+                        MapScreen(itemTitle = itemTitle)
                     }
                     composable(Screen.Profile.route) {
                         ProfileScreen(

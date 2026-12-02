@@ -29,7 +29,8 @@ import androidx.compose.animation.animateContentSize
 @Composable
 fun HomeScreen(
     viewModel: WardrobeViewModel = viewModel(),
-    onNavigateToScan: () -> Unit = {}
+    onNavigateToScan: () -> Unit = {},
+    onFindStores: (WardrobeItem) -> Unit = {}
 ) {
     DisposableEffect(Unit) {
         Log.d("FitSpotLifeCycle", "HomeScreen: Entered Screen (Composition)")
@@ -84,7 +85,8 @@ fun HomeScreen(
                 WardrobeCard(
                     item = item,
                     onDelete = { viewModel.deleteItem(item.id) },
-                    onEditPrice = { newPrice -> viewModel.updateItemPrice(item.id, newPrice) }
+                    onEditPrice = { newPrice -> viewModel.updateItemPrice(item.id, newPrice) },
+                    onFindStores = { onFindStores(item) }
                 )
             }
         }
@@ -92,7 +94,7 @@ fun HomeScreen(
 }
 
 @Composable
-fun WardrobeCard(item: WardrobeItem, onDelete: () -> Unit, onEditPrice: (String) -> Unit) {
+fun WardrobeCard(item: WardrobeItem, onDelete: () -> Unit, onEditPrice: (String) -> Unit, onFindStores: () -> Unit = {}) {
     // State to manage the pop-up dialog and text input
     var showEditDialog by remember { mutableStateOf(false) }
     var priceInput by remember { mutableStateOf(item.price) }
@@ -164,9 +166,12 @@ fun WardrobeCard(item: WardrobeItem, onDelete: () -> Unit, onEditPrice: (String)
             )
             Spacer(modifier = Modifier.height(8.dp))
 
-            // This button now opens the dialog instead of instantly updating
-            Button(onClick = { showEditDialog = true }) {
+            Button(onClick = { showEditDialog = true }, modifier = Modifier.fillMaxWidth()) {
                 Text("Edit Price")
+            }
+            
+            Button(onClick = onFindStores, modifier = Modifier.fillMaxWidth()) {
+                Text("📍 Find Nearby")
             }
 
             Button(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
