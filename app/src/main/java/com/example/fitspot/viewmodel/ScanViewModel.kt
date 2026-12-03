@@ -94,7 +94,7 @@ class ScanViewModel(
                 )
             }
         } catch (e: Exception) {
-            _uiState.update { it.copy(isLoading = false, error = "Failed to fetch recommendations.") }
+            _uiState.update { it.copy(isLoading = false, error = e.message ?: "Failed to fetch recommendations.") }
         }
     }
 
