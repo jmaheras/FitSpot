@@ -17,6 +17,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import androidx.navigation.NavType
 import com.example.fitspot.ui.screens.CropScreen
 import com.example.fitspot.ui.screens.HomeScreen
 import com.example.fitspot.ui.screens.LoginScreen
@@ -59,9 +61,8 @@ fun FitSpotNavHost(
                         selected = currentRoute == Screen.Home.route,
                         onClick = {
                             navController.navigate(Screen.Home.route) {
-                                popUpTo(Screen.Home.route) { saveState = true }
+                                popUpTo(Screen.Home.route) { inclusive = false }
                                 launchSingleTop = true
-                                restoreState = true
                             }
                         },
                         label = { Text("Home") },
@@ -71,9 +72,8 @@ fun FitSpotNavHost(
                         selected = currentRoute == Screen.Wardrobe.route,
                         onClick = {
                             navController.navigate(Screen.Wardrobe.route) {
-                                popUpTo(Screen.Home.route) { saveState = true }
+                                popUpTo(Screen.Home.route) { inclusive = false }
                                 launchSingleTop = true
-                                restoreState = true
                             }
                         },
                         label = { Text("Wardrobe") },
@@ -83,21 +83,20 @@ fun FitSpotNavHost(
                         selected = currentRoute == Screen.Scan.route,
                         onClick = {
                             navController.navigate(Screen.Scan.route) {
-                                popUpTo(Screen.Home.route) { saveState = true }
+                                popUpTo(Screen.Home.route) { inclusive = false }
                                 launchSingleTop = true
-                                restoreState = true
                             }
                         },
                         label = { Text("Scan") },
                         icon = { Text("📷") }
                     )
                     NavigationBarItem(
-                        selected = currentRoute == Screen.Map.route,
+                        selected = currentRoute.startsWith("map"),
                         onClick = {
-                            navController.navigate(Screen.Map.route) {
-                                popUpTo(Screen.Home.route) { saveState = true }
+                            // Strip arguments so the bottom nav just goes to the blank map
+                            navController.navigate("map?itemTitle=") {
+                                popUpTo(Screen.Home.route) { inclusive = false }
                                 launchSingleTop = true
-                                restoreState = true
                             }
                         },
                         label = { Text("Map") },
@@ -107,9 +106,8 @@ fun FitSpotNavHost(
                         selected = currentRoute == Screen.Profile.route,
                         onClick = {
                             navController.navigate(Screen.Profile.route) {
-                                popUpTo(Screen.Home.route) { saveState = true }
+                                popUpTo(Screen.Home.route) { inclusive = false }
                                 launchSingleTop = true
-                                restoreState = true
                             }
                         },
                         label = { Text("Profile") },
@@ -126,19 +124,31 @@ fun FitSpotNavHost(
                     composable(Screen.Home.route) {
                         HomeScreen(
                             viewModel = wardrobeViewModel,
-                            onNavigateToScan = { navController.navigate(Screen.Scan.route) }
+                            onNavigateToScan = { navController.navigate(Screen.Scan.route) },
+                            onFindStores = { item -> navController.navigate(Screen.Map.createRoute(item.title)) }
                         )
                     }
                     composable(Screen.Wardrobe.route) {
-                        WardrobeScreen(viewModel = wardrobeViewModel)
+                        WardrobeScreen(
+                            viewModel = wardrobeViewModel,
+                            onFindStores = { item -> navController.navigate(Screen.Map.createRoute(item.title)) }
+                        )
                     }
                     composable(Screen.Scan.route) {
                         ScanScreen(
                             wardrobeViewModel = wardrobeViewModel
                         )
                     }
-                    composable(Screen.Map.route) {
-                        MapScreen()
+                    composable(
+                        route = Screen.Map.route,
+                        arguments = listOf(navArgument("itemTitle") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        })
+                    ) { backStackEntry ->
+                        val itemTitle = backStackEntry.arguments?.getString("itemTitle")
+                        MapScreen(itemTitle = itemTitle)
                     }
                     composable(Screen.Profile.route) {
                         ProfileScreen(

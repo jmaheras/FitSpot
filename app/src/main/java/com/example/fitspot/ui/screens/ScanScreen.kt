@@ -3,6 +3,8 @@ package com.example.fitspot.ui.screens
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
+import android.content.ActivityNotFoundException
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,6 +27,7 @@ import com.example.fitspot.models.WardrobeItem
 import com.example.fitspot.viewmodel.ScanViewModel
 import com.example.fitspot.viewmodel.WardrobeViewModel
 import java.io.File
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,13 +94,15 @@ fun ScanScreen(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(220.dp)
+                    .heightIn(max = 300.dp)
             ) {
                 AsyncImage(
                     model = uiState.imageUri,
                     contentDescription = "Scanned Outfit",
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight(),
+                    contentScale = ContentScale.Fit
                 )
             }
         } else {
@@ -189,7 +194,16 @@ fun ScanScreen(
                     FilterChip(
                         selected = uiState.selectedTag == item.label,
                         onClick = { scanViewModel.onTagSelected(item.label) },
-                        label = { Text("${item.label} (${(item.confidence * 100).toInt()}%)") }
+                        label = { 
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(item.label)
+                                Text(
+                                    text = "${item.category.uppercase()} • ${(item.confidence * 100).toInt()}% match",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                            }
+                        }
                     )
                 }
             }
@@ -213,15 +227,17 @@ fun ScanScreen(
                     elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
-                        AsyncImage(
-                            model = product.imageUrl,
-                            contentDescription = product.title,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(120.dp),
-                            contentScale = ContentScale.Crop
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
+                        if (product.imageUrl.isNotBlank()) {
+                            AsyncImage(
+                                model = product.imageUrl,
+                                contentDescription = product.title,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(120.dp),
+                                contentScale = ContentScale.Crop
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
                         Text(text = product.title, style = MaterialTheme.typography.titleMedium)
                         Text(text = "${product.retailer} • ${product.price}", style = MaterialTheme.typography.bodyMedium)
                         Spacer(modifier = Modifier.height(8.dp))
@@ -232,8 +248,13 @@ fun ScanScreen(
                         ) {
                             Button(
                                 onClick = {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(product.productUrl))
-                                    context.startActivity(intent)
+                                    try {
+                                        val url = if (product.productUrl.startsWith("http")) product.productUrl else "https://${product.productUrl}"
+                                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                                        context.startActivity(intent)
+                                    } catch (e: ActivityNotFoundException) {
+                                        Toast.makeText(context, "Invalid link.", Toast.LENGTH_SHORT).show()
+                                    }
                                 },
                                 modifier = Modifier.weight(1f)
                             ) {
@@ -242,15 +263,23 @@ fun ScanScreen(
 
                             OutlinedButton(
                                 onClick = {
+                                    val numericPrice = product.price.replace(Regex("[^0-9.]"), "").toDoubleOrNull() ?: 0.0
+                                    val formattedPrice = if (numericPrice > 0) "$${String.format(
+                                        Locale.US, "%.2f", numericPrice)}" else product.price
+                                    val selectedCategory = uiState.selectedTag?.let { tag ->
+                                        uiState.detectedItems.find { it.label == tag }?.category
+                                    } ?: uiState.selectedTag ?: "Apparel"
+
                                     val newItem = WardrobeItem(
                                         title = product.title,
-                                        category = uiState.selectedTag ?: "Apparel",
+                                        category = selectedCategory,
                                         retailer = product.retailer,
-                                        price = product.price,
+                                        price = formattedPrice,
                                         imageUrl = product.imageUrl
                                     )
                                     wardrobeViewModel.addItem(newItem)
                                     scanViewModel.setNotification("Saved \"${product.title}\" to Wardrobe!")
+                                    Toast.makeText(context, "Saved to Wardrobe!", Toast.LENGTH_SHORT).show()
                                 },
                                 modifier = Modifier.weight(1f)
                             ) {

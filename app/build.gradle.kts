@@ -13,6 +13,7 @@ if (localPropertiesFile.exists()) {
 }
 val geminiApiKey = localProperties.getProperty("GEMINI_API_KEY", "")
 val serpapiKey = localProperties.getProperty("SERPAPI_KEY", "")
+val openAiApiKey = localProperties.getProperty("OPENAI_API_KEY", "")
 
 android {
     namespace = "com.example.fitspot"
@@ -31,6 +32,7 @@ android {
         
         buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
         buildConfigField("String", "SERPAPI_KEY", "\"$serpapiKey\"")
+        buildConfigField("String", "OPENAI_API_KEY", "\"$openAiApiKey\"")
         
         manifestPlaceholders["MAPS_API_KEY"] = localProperties.getProperty("MAPS_API_KEY", "")
     }

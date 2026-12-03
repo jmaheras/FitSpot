@@ -16,7 +16,8 @@ import com.example.fitspot.viewmodel.WardrobeViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WardrobeScreen(
-    viewModel: WardrobeViewModel = viewModel()
+    viewModel: WardrobeViewModel = viewModel(),
+    onFindStores: (WardrobeItem) -> Unit = {}
 ) {
     val wardrobeItems by viewModel.wardrobeItems.collectAsState()
     var showAddDialog by remember { mutableStateOf(false) }
@@ -157,7 +158,8 @@ fun WardrobeScreen(
                     WardrobeCard(
                         item = item,
                         onDelete = { viewModel.deleteItem(item.id) },
-                        onEditPrice = { newPrice -> viewModel.updateItemPrice(item.id, newPrice) }
+                        onEditPrice = { newPrice -> viewModel.updateItemPrice(item.id, newPrice) },
+                        onFindStores = { onFindStores(item) }
                     )
                 }
             }

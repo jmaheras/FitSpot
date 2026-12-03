@@ -3,6 +3,7 @@ package com.example.fitspot.ui.screens
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -10,21 +11,44 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fitspot.viewmodel.MapViewModel
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
+import com.google.android.gms.maps.MapsInitializer
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
 
 @Composable
 fun MapScreen(
+    itemTitle: String? = null,
     viewModel: MapViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
+
+    val isPlayServicesAvailable = remember(context) {
+        GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
+    }
+
+    LaunchedEffect(Unit) {
+        try {
+            MapsInitializer.initialize(context, MapsInitializer.Renderer.LATEST) { renderer ->
+                Log.d("FitSpotMap", "Google Maps Initializer Renderer: $renderer")
+            }
+        } catch (e: Exception) {
+            Log.e("FitSpotMap", "MapsInitializer error: ${e.message}")
+        }
+    }
+
+    LaunchedEffect(itemTitle) {
+        viewModel.searchForItem(itemTitle)
+    }
 
     // Location Permission Launcher
     val locationPermissionLauncher = rememberLauncherForActivityResult(
@@ -85,7 +109,22 @@ fun MapScreen(
             }
         }
 
-        if (uiState.showListView) {
+        if (uiState.showListView || !isPlayServicesAvailable) {
+            if (!isPlayServicesAvailable) {
+                Surface(
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = "⚠️ Google Play Services map rendering unavailable on this device. Displaying store list below.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(8.dp)
+                    )
+                }
+            }
             // Store List View
             LazyColumn(
                 modifier = Modifier
