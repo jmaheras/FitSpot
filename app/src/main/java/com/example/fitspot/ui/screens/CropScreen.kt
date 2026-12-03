@@ -20,7 +20,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.example.fitspot.R
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -55,13 +62,22 @@ fun CropScreen(
     onRetake: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    var rect by remember(bitmap) { mutableStateOf(CropRect()) }
+    // Saved by the image's size (not the Bitmap object, which is recreated after a rotation),
+    // so the user's selection survives a configuration change.
+    var rect by rememberSaveable(bitmap.width, bitmap.height, stateSaver = CropRectSaver) {
+        mutableStateOf(CropRect())
+    }
     val image = remember(bitmap) { bitmap.asImageBitmap() }
+    val cropAreaDescription = stringResource(R.string.crop_area_description)
 
     Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
-        Text("Crop", style = MaterialTheme.typography.headlineMedium)
         Text(
-            "Drag the corners to select a clothing item, or scan the whole outfit.",
+            stringResource(R.string.crop_title),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() }
+        )
+        Text(
+            stringResource(R.string.crop_instructions),
             style = MaterialTheme.typography.bodyMedium
         )
         Spacer(Modifier.height(12.dp))
@@ -70,6 +86,7 @@ fun CropScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
+                .semantics { contentDescription = cropAreaDescription }
                 .pointerInput(bitmap) {
                     val hitRadius = 36.dp.toPx()
                     var active: CropHandle? = null
@@ -131,13 +148,22 @@ fun CropScreen(
 
         Spacer(Modifier.height(12.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onSkip, modifier = Modifier.weight(1f)) { Text("Don't Crop") }
+            OutlinedButton(onClick = onSkip, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.crop_skip))
+            }
             Button(onClick = { onCropped(bitmap.cropped(rect)) }, modifier = Modifier.weight(1f)) {
-                Text("Crop")
+                Text(stringResource(R.string.crop_confirm))
             }
         }
         onRetake?.let {
-            TextButton(onClick = it, modifier = Modifier.fillMaxWidth()) { Text("Retake") }
+            TextButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.crop_retake))
+            }
         }
     }
 }
+
+private val CropRectSaver = listSaver<CropRect, Float>(
+    save = { listOf(it.left, it.top, it.right, it.bottom) },
+    restore = { CropRect(it[0], it[1], it[2], it[3]) }
+)
