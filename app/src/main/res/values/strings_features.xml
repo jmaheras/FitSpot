@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Profile -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_signed_in_as">Signed in as</string>
+    <string name="profile_unknown_email">Unknown</string>
+    <string name="profile_logout">Logout</string>
+    <string name="profile_logout_title">Log out?</string>
+    <string name="profile_logout_message">You\'ll need to sign in again to access your wardrobe.</string>
+    <string name="profile_cancel">Cancel</string>
+
+    <!-- Forgot password -->
+    <string name="forgot_title">Reset password</string>
+    <string name="forgot_message">Enter your account email and we\'ll send you a link to reset your password.</string>
+    <string name="forgot_email_label">Email</string>
+    <string name="forgot_email_required">Enter your email</string>
+    <string name="forgot_send">Send link</string>
+    <string name="forgot_done">Done</string>
+    <string name="forgot_cancel">Cancel</string>
+
+    <!-- Nearby stores -->
+    <string name="stores_title">Nearby Stores</string>
+    <string name="stores_find">Find Nearby Stores</string>
+    <string name="stores_map_description">Map of nearby clothing stores</string>
+    <string name="stores_error_permission">Location permission is needed to find stores near you.</string>
+    <string name="stores_error_location">Couldn\'t get your location. Check that GPS is on and try again.</string>
+    <string name="stores_error_load">Couldn\'t load nearby stores. Please try again.</string>
+    <string name="stores_distance_m">%1$d m away</string>
+    <string name="stores_distance_km">%1$.1f km away</string>
+    <string name="stores_stock_estimated">Estimated: %1$s</string>
+    <string name="stores_stock_in">In stock</string>
+    <string name="stores_stock_low">Low stock</string>
+    <string name="stores_stock_out">Out of stock</string>
+    <string name="stores_directions">Get Directions</string>
+    <string name="stores_show_more">Show more stores</string>
+    <string name="stores_no_maps_app">No maps app available</string>
+    <string name="stores_row_description">%1$s, %2$s</string>
+
+    <!-- Crop -->
+    <string name="crop_title">Crop photo</string>
+    <string name="crop_instructions">Drag the corners to select a clothing item, or scan the whole outfit.</string>
+    <string name="crop_area_description">Crop area. Drag a corner to resize the selection, or drag inside it to move it.</string>
+    <string name="crop_confirm">Crop</string>
+    <string name="crop_skip">Don\'t Crop</string>
+    <string name="crop_retake">Retake</string>
+</resources>

@@ -16,8 +16,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.fitspot.R
 import com.example.fitspot.viewmodel.ResetStatus
 
 @Composable
@@ -28,49 +33,51 @@ fun ForgotPasswordDialog(
     onDismiss: () -> Unit
 ) {
     var email by rememberSaveable { mutableStateOf(initialEmail) }
-    var localError by rememberSaveable { mutableStateOf<String?>(null) }
+    var showEmailRequired by rememberSaveable { mutableStateOf(false) }
     val sent = status != null && !status.isError
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Reset password") },
+        title = { Text(stringResource(R.string.forgot_title)) },
         text = {
             Column {
-                Text("Enter your account email and we'll send you a link to reset your password.")
+                Text(stringResource(R.string.forgot_message))
                 Spacer(modifier = Modifier.height(12.dp))
                 OutlinedTextField(
                     value = email,
-                    onValueChange = { email = it; localError = null },
-                    label = { Text("Email") },
+                    onValueChange = { email = it; showEmailRequired = false },
+                    label = { Text(stringResource(R.string.forgot_email_label)) },
                     singleLine = true,
                     enabled = !sent,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth()
                 )
-                val message = localError ?: status?.message
+                val isError = showEmailRequired || status?.isError == true
+                val message = if (showEmailRequired) stringResource(R.string.forgot_email_required) else status?.message
                 if (message != null) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = message,
-                        color = if (localError != null || status?.isError == true)
-                            MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.primary
+                        color = if (isError) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.primary,
+                        // Screen readers announce the result without the user having to find it.
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                     )
                 }
             }
         },
         confirmButton = {
             if (sent) {
-                TextButton(onClick = onDismiss) { Text("Done") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.forgot_done)) }
             } else {
                 TextButton(onClick = {
-                    if (email.isBlank()) localError = "Enter your email"
+                    if (email.isBlank()) showEmailRequired = true
                     else onSend(email.trim())
-                }) { Text("Send link") }
+                }) { Text(stringResource(R.string.forgot_send)) }
             }
         },
         dismissButton = {
-            if (!sent) TextButton(onClick = onDismiss) { Text("Cancel") }
+            if (!sent) TextButton(onClick = onDismiss) { Text(stringResource(R.string.forgot_cancel)) }
         }
     )
 }

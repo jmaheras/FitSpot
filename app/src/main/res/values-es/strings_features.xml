@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Profile -->
+    <string name="profile_title">Perfil</string>
+    <string name="profile_signed_in_as">Sesión iniciada como</string>
+    <string name="profile_unknown_email">Desconocido</string>
+    <string name="profile_logout">Cerrar sesión</string>
+    <string name="profile_logout_title">¿Cerrar sesión?</string>
+    <string name="profile_logout_message">Tendrás que iniciar sesión de nuevo para acceder a tu guardarropa.</string>
+    <string name="profile_cancel">Cancelar</string>
+
+    <!-- Forgot password -->
+    <string name="forgot_title">Restablecer contraseña</string>
+    <string name="forgot_message">Ingresa el correo de tu cuenta y te enviaremos un enlace para restablecer tu contraseña.</string>
+    <string name="forgot_email_label">Correo electrónico</string>
+    <string name="forgot_email_required">Ingresa tu correo electrónico</string>
+    <string name="forgot_send">Enviar enlace</string>
+    <string name="forgot_done">Listo</string>
+    <string name="forgot_cancel">Cancelar</string>
+
+    <!-- Nearby stores -->
+    <string name="stores_title">Tiendas cercanas</string>
+    <string name="stores_find">Buscar tiendas cercanas</string>
+    <string name="stores_map_description">Mapa de tiendas de ropa cercanas</string>
+    <string name="stores_error_permission">Se necesita permiso de ubicación para encontrar tiendas cerca de ti.</string>
+    <string name="stores_error_location">No se pudo obtener tu ubicación. Verifica que el GPS esté activado e inténtalo de nuevo.</string>
+    <string name="stores_error_load">No se pudieron cargar las tiendas cercanas. Inténtalo de nuevo.</string>
+    <string name="stores_distance_m">a %1$d m</string>
+    <string name="stores_distance_km">a %1$.1f km</string>
+    <string name="stores_stock_estimated">Estimado: %1$s</string>
+    <string name="stores_stock_in">Disponible</string>
+    <string name="stores_stock_low">Pocas unidades</string>
+    <string name="stores_stock_out">Agotado</string>
+    <string name="stores_directions">Cómo llegar</string>
+    <string name="stores_show_more">Mostrar más tiendas</string>
+    <string name="stores_no_maps_app">No hay ninguna aplicación de mapas disponible</string>
+    <string name="stores_row_description">%1$s, %2$s</string>
+
+    <!-- Crop -->
+    <string name="crop_title">Recortar foto</string>
+    <string name="crop_instructions">Arrastra las esquinas para seleccionar una prenda, o escanea el atuendo completo.</string>
+    <string name="crop_area_description">Área de recorte. Arrastra una esquina para cambiar el tamaño de la selección, o arrástrala desde dentro para moverla.</string>
+    <string name="crop_confirm">Recortar</string>
+    <string name="crop_skip">No recortar</string>
+    <string name="crop_retake">Volver a tomar</string>
+</resources>

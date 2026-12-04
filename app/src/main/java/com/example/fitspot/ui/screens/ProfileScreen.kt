@@ -19,10 +19,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.fitspot.R
 
 @Composable
 fun ProfileScreen(email: String?, onLogout: () -> Unit) {
+    // rememberSaveable: the confirmation dialog survives rotation and process death.
     var confirming by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -30,26 +35,37 @@ fun ProfileScreen(email: String?, onLogout: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Profile", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            stringResource(R.string.profile_title),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() }
+        )
         Spacer(modifier = Modifier.height(16.dp))
-        Text("Signed in as", style = MaterialTheme.typography.labelMedium)
-        Text(email ?: "Unknown", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.profile_signed_in_as), style = MaterialTheme.typography.labelMedium)
+        Text(
+            email ?: stringResource(R.string.profile_unknown_email),
+            style = MaterialTheme.typography.titleMedium
+        )
         Spacer(modifier = Modifier.height(32.dp))
         Button(onClick = { confirming = true }, modifier = Modifier.fillMaxWidth()) {
-            Text("Logout")
+            Text(stringResource(R.string.profile_logout))
         }
     }
 
     if (confirming) {
         AlertDialog(
             onDismissRequest = { confirming = false },
-            title = { Text("Log out?") },
-            text = { Text("You'll need to sign in again to access your wardrobe.") },
+            title = { Text(stringResource(R.string.profile_logout_title)) },
+            text = { Text(stringResource(R.string.profile_logout_message)) },
             confirmButton = {
-                TextButton(onClick = { confirming = false; onLogout() }) { Text("Logout") }
+                TextButton(onClick = { confirming = false; onLogout() }) {
+                    Text(stringResource(R.string.profile_logout))
+                }
             },
             dismissButton = {
-                TextButton(onClick = { confirming = false }) { Text("Cancel") }
+                TextButton(onClick = { confirming = false }) {
+                    Text(stringResource(R.string.profile_cancel))
+                }
             }
         )
     }

@@ -1,7 +1,6 @@
 package com.example.fitspot.ui.screens
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -13,49 +12,59 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.fitspot.R
+import com.example.fitspot.data.FusedLocationSource
 import com.example.fitspot.models.StockStatus
 import com.example.fitspot.models.Store
+import com.example.fitspot.viewmodel.StoresError
 import com.example.fitspot.viewmodel.StoresViewModel
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.Marker
-import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
-import kotlinx.coroutines.tasks.await
+import com.google.maps.android.compose.rememberUpdatedMarkerState
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.rememberCoroutineScope
 
 private fun hasLocationPermission(context: Context) =
     ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
@@ -68,34 +77,19 @@ fun StoresScreen(viewModel: StoresViewModel = viewModel()) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsState()
     val scope = rememberCoroutineScope()
+    val locationSource = remember { FusedLocationSource(context) }
+    // Checked once (and after the permission dialog), not on every recomposition.
+    var locationGranted by remember { mutableStateOf(hasLocationPermission(context)) }
     val cameraState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(LatLng(39.9992, -83.0129), 12f) // Columbus, OH fallback
-    }
-
-    @SuppressLint("MissingPermission") // guarded by hasLocationPermission() at every call site
-    fun fetchLocationAndStores() {
-        viewModel.setLoading()
-        scope.launch {
-            try {
-                val client = LocationServices.getFusedLocationProviderClient(context)
-                val loc = client.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null).await()
-                    ?: client.lastLocation.await()
-                if (loc == null) {
-                    viewModel.setError("Couldn't get your location. Check that GPS is on and try again.")
-                } else {
-                    viewModel.loadStores(loc.latitude, loc.longitude)
-                }
-            } catch (e: Exception) {
-                viewModel.setError(e.message ?: "Couldn't get your location")
-            }
-        }
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grants ->
-        if (grants.values.any { it }) fetchLocationAndStores()
-        else viewModel.setError("Location permission is needed to find stores near you.")
+        locationGranted = grants.values.any { it }
+        if (locationGranted) viewModel.findNearby(locationSource)
+        else viewModel.setError(StoresError.PERMISSION_DENIED)
     }
 
     // Recenter on the user once stores are loaded
@@ -108,13 +102,19 @@ fun StoresScreen(viewModel: StoresViewModel = viewModel()) {
     }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Nearby Stores", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            stringResource(R.string.stores_title),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() }
+        )
         Spacer(Modifier.height(12.dp))
 
         Button(
             onClick = {
-                if (hasLocationPermission(context)) fetchLocationAndStores()
-                else permissionLauncher.launch(
+                if (hasLocationPermission(context)) {
+                    locationGranted = true
+                    viewModel.findNearby(locationSource)
+                } else permissionLauncher.launch(
                     arrayOf(
                         Manifest.permission.ACCESS_FINE_LOCATION,
                         Manifest.permission.ACCESS_COARSE_LOCATION
@@ -125,12 +125,12 @@ fun StoresScreen(viewModel: StoresViewModel = viewModel()) {
             modifier = Modifier.fillMaxWidth()
         ) {
             if (state.isLoading) CircularProgressIndicator(Modifier.height(20.dp), strokeWidth = 2.dp)
-            else Text("Find Nearby Stores")
+            else Text(stringResource(R.string.stores_find))
         }
 
-        state.error?.let {
+        state.error?.let { error ->
             Spacer(Modifier.height(8.dp))
-            Text(it, color = MaterialTheme.colorScheme.error)
+            Text(errorText(error), color = MaterialTheme.colorScheme.error)
         }
 
         Spacer(Modifier.height(12.dp))
@@ -139,15 +139,22 @@ fun StoresScreen(viewModel: StoresViewModel = viewModel()) {
             GoogleMap(
                 modifier = Modifier.fillMaxSize(),
                 cameraPositionState = cameraState,
-                properties = MapProperties(isMyLocationEnabled = hasLocationPermission(context)),
+                contentDescription = stringResource(R.string.stores_map_description),
+                properties = MapProperties(isMyLocationEnabled = locationGranted),
                 onMapClick = { viewModel.select(null) }
             ) {
                 state.stores.forEach { store ->
-                    Marker(
-                        state = MarkerState(LatLng(store.latitude, store.longitude)),
-                        title = store.name,
-                        onClick = { viewModel.select(store); false }
-                    )
+                    // keyed + remembered per store, so recompositions don't rebuild every marker
+                    key(store.id) {
+                        val markerState = rememberUpdatedMarkerState(
+                            position = LatLng(store.latitude, store.longitude)
+                        )
+                        Marker(
+                            state = markerState,
+                            title = store.name,
+                            onClick = { viewModel.select(store); false }
+                        )
+                    }
                 }
             }
         }
@@ -160,7 +167,7 @@ fun StoresScreen(viewModel: StoresViewModel = viewModel()) {
         if (state.stores.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
             LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 150.dp)) {
-                items(state.stores, key = { it.id }) { store ->
+                items(state.visibleStores, key = { it.id }) { store ->
                     StoreRow(
                         store = store,
                         selected = store.id == state.selected?.id,
@@ -177,26 +184,63 @@ fun StoresScreen(viewModel: StoresViewModel = viewModel()) {
                     )
                     HorizontalDivider()
                 }
+                if (state.canShowMore) {
+                    item(key = "show-more") {
+                        TextButton(onClick = viewModel::showMore, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.stores_show_more))
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
+private fun errorText(error: StoresError): String = stringResource(
+    when (error) {
+        StoresError.PERMISSION_DENIED -> R.string.stores_error_permission
+        StoresError.LOCATION_UNAVAILABLE -> R.string.stores_error_location
+        StoresError.LOAD_FAILED -> R.string.stores_error_load
+    }
+)
+
+@Composable
+private fun distanceText(meters: Float): String =
+    if (meters < 1000f) stringResource(R.string.stores_distance_m, meters.toInt())
+    else stringResource(R.string.stores_distance_km, meters / 1000f)
+
+@Composable
+private fun stockLabel(stock: StockStatus): String = stringResource(
+    when (stock) {
+        StockStatus.IN_STOCK -> R.string.stores_stock_in
+        StockStatus.LOW_STOCK -> R.string.stores_stock_low
+        StockStatus.OUT_OF_STOCK -> R.string.stores_stock_out
+    }
+)
+
+@Composable
 private fun StoreRow(store: Store, selected: Boolean, onClick: () -> Unit) {
+    val distance = distanceText(store.distanceMeters)
+    val description = stringResource(R.string.stores_row_description, store.name, distance)
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            // Read as one item ("Zara, 560 m away") with its selected state, not as two texts.
+            .semantics(mergeDescendants = true) {
+                contentDescription = description
+                this.selected = selected
+            }
             .clickable(onClick = onClick)
             .background(
                 if (selected) MaterialTheme.colorScheme.secondaryContainer
                 else MaterialTheme.colorScheme.surface
             )
-            .padding(vertical = 10.dp, horizontal = 8.dp),
+            .padding(vertical = 14.dp, horizontal = 8.dp), // >= 48dp tall touch target
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(store.name, style = MaterialTheme.typography.bodyLarge)
-        Text(formatDistance(store.distanceMeters), style = MaterialTheme.typography.bodyMedium)
+        Text(store.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.clearAndSetSemantics { })
+        Text(distance, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
@@ -205,9 +249,9 @@ private fun StoreDetailsCard(store: Store, onDirections: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(store.name, style = MaterialTheme.typography.titleLarge)
-            Text(formatDistance(store.distanceMeters), style = MaterialTheme.typography.bodyMedium)
+            Text(distanceText(store.distanceMeters), style = MaterialTheme.typography.bodyMedium)
             Text(
-                "Estimated: ${store.stock.label}",
+                stringResource(R.string.stores_stock_estimated, stockLabel(store.stock)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = when (store.stock) {
                     StockStatus.IN_STOCK -> MaterialTheme.colorScheme.primary
@@ -217,14 +261,11 @@ private fun StoreDetailsCard(store: Store, onDirections: () -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
             Button(onClick = onDirections, modifier = Modifier.fillMaxWidth()) {
-                Text("Get Directions")
+                Text(stringResource(R.string.stores_directions))
             }
         }
     }
 }
-
-private fun formatDistance(meters: Float): String =
-    if (meters < 1000f) "${meters.toInt()} m away" else "%.1f km away".format(meters / 1000f)
 
 private fun openDirections(context: Context, store: Store) {
     val navIntent = Intent(
@@ -243,7 +284,7 @@ private fun openDirections(context: Context, store: Store) {
         try {
             context.startActivity(webIntent)
         } catch (e2: ActivityNotFoundException) {
-            Toast.makeText(context, "No maps app available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.stores_no_maps_app, Toast.LENGTH_SHORT).show()
         }
     }
 }
