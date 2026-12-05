@@ -129,7 +129,7 @@ class StoresViewModelTest {
 
     @Test
     fun storeList_isPaginated_showingOnePageAtATime() = runTest(dispatcher) {
-        val vm = StoresViewModel(FakeRepo(List(12) { store(it) }))
+        val vm = StoresViewModel(FakeRepo(List(25) { store(it) }))
         vm.findNearby(here)
         advanceUntilIdle()
 
@@ -140,7 +140,7 @@ class StoresViewModelTest {
         assertEquals(2 * StoresViewModel.PAGE_SIZE, vm.uiState.value.visibleStores.size)
 
         vm.showMore()
-        assertEquals(12, vm.uiState.value.visibleStores.size)
+        assertEquals(25, vm.uiState.value.visibleStores.size)
         assertFalse(vm.uiState.value.canShowMore)
     }
 

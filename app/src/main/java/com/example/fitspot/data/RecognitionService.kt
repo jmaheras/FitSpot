@@ -23,11 +23,13 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 class RecognitionService {
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(60, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
-        .writeTimeout(60, TimeUnit.SECONDS)
-        .build()
+    private val client by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(60, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(60, TimeUnit.SECONDS)
+            .build()
+    }
 
     private val cache = mutableMapOf<String, List<DetectedClothingItem>>()
 
@@ -99,7 +101,7 @@ class RecognitionService {
                 val choices = responseJson.optJSONArray("choices")
                 if (choices != null && choices.length() > 0) {
                     val contentStr = choices.getJSONObject(0).optJSONObject("message")?.optString("content", "{}") ?: "{}"
-                    val contentJson = try { JSONObject(contentStr) } catch (e: Exception) { JSONObject() }
+                    val contentJson = try { JSONObject(contentStr) } catch (_: Exception) { JSONObject() }
                     val jsonArray = contentJson.optJSONArray("items") ?: JSONArray()
                     
                     val items = mutableListOf<DetectedClothingItem>()

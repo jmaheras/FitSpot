@@ -1,6 +1,5 @@
 package com.example.fitspot.data
 
-import android.net.Uri
 import android.util.Log
 import com.example.fitspot.BuildConfig
 import com.example.fitspot.models.ShoppingProduct
@@ -13,7 +12,7 @@ import java.net.URLEncoder
 import java.util.UUID
 
 class ShoppingRepository {
-    private val client = OkHttpClient()
+    private val client by lazy { OkHttpClient() }
     private val cache = mutableMapOf<String, List<ShoppingProduct>>()
 
     suspend fun getProductRecommendations(label: String): List<ShoppingProduct> = withContext(Dispatchers.IO) {

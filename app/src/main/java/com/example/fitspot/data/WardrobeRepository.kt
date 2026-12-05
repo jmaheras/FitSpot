@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
 class WardrobeRepository {
-    private val db = FirebaseFirestore.getInstance()
-    private val collection = db.collection("wardrobe")
-    private val auth = FirebaseAuth.getInstance()
+    private val db by lazy { FirebaseFirestore.getInstance() }
+    private val collection by lazy { db.collection("wardrobe") }
+    private val auth by lazy { FirebaseAuth.getInstance() }
 
     fun getWardrobeItems(): Flow<List<WardrobeItem>> = callbackFlow {
         var registration: ListenerRegistration? = null

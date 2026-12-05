@@ -55,7 +55,7 @@ class StoresViewModel(
                 withTimeoutOrNull(locationTimeoutMs) { source.current() }
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 null
             }
             if (point == null) {
@@ -79,7 +79,7 @@ class StoresViewModel(
             _uiState.value = StoresUiState(userLat = lat, userLng = lng, stores = stores)
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             setError(StoresError.LOAD_FAILED)
         }
     }
@@ -94,7 +94,7 @@ class StoresViewModel(
     }
 
     companion object {
-        const val PAGE_SIZE = 5
+        const val PAGE_SIZE = 10
         const val LOCATION_TIMEOUT_MS = 12_000L
     }
 }
